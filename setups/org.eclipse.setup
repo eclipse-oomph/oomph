@@ -208,7 +208,7 @@
   <discoverablePackage
       href="models/PDE.ecore#/"/>
   <discoverablePackage
-      href="https://raw.githubusercontent.com/eclipse-oomph/oomph/master/setups/models/Predicates.ecore#/"/>
+      href="models/Predicates.ecore#/"/>
   <discoverablePackage
       href="models/Projects.ecore#/"/>
   <discoverablePackage
