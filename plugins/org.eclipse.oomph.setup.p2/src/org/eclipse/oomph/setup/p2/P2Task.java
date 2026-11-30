@@ -70,6 +70,13 @@ public interface P2Task extends SetupTask
   public static final String PROP_SKIP = "oomph.setup.p2.skip"; //$NON-NLS-1$
 
   /**
+   * The system property used to control whether the metadata and artifact repository references of the task's repositories are followed,
+   * i.e., used for resolving the requirements and for downloading the artifacts.
+   * Repository references are followed unless this property is set to <code>false</code>.
+   */
+  public static final String PROP_FOLLOW_REPOSITORY_REFERENCES = "oomph.setup.p2.follow.repository.references"; //$NON-NLS-1$
+
+  /**
    * Returns the value of the '<em><b>Requirements</b></em>' containment reference list.
    * The list contents are of type {@link org.eclipse.oomph.p2.Requirement}.
    * <!-- begin-user-doc -->
