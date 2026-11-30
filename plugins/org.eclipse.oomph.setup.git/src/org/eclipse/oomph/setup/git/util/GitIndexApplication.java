@@ -2617,7 +2617,6 @@ public class GitIndexApplication implements IApplication
       "https://gitlab.eclipse.org/eclipse/graphene/federation", //
       "https://gitlab.eclipse.org/eclipse/graphene/hpc-deployer", //
       "https://gitlab.eclipse.org/eclipse/graphene/kubernetes-client", //
-      "https://gitlab.eclipse.org/eclipse/graphene/nexus-client", //
       "https://gitlab.eclipse.org/eclipse/graphene/onboarding", //
       "https://gitlab.eclipse.org/eclipse/graphene/playground-deployer", //
       "https://gitlab.eclipse.org/eclipse/graphene/portal-marketplace", //
