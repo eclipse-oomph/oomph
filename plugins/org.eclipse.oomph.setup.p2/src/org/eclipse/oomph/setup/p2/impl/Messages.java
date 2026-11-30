@@ -17,6 +17,8 @@ public class Messages extends NLS
 
   public static String P2TaskImpl_mirrors;
 
+  public static String P2TaskImpl_followRepositoryReferences;
+
   public static String P2TaskImpl_profileProperties;
 
   public static String P2TaskImpl_removeDescriptor;

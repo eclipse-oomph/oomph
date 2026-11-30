@@ -127,6 +127,13 @@ public class P2TaskImpl extends SetupTaskImpl implements P2Task
   // This is used only for documentation capture.
   private static final boolean FORCE = PropertiesUtil.isProperty("oomph.setup.p2.force"); //$NON-NLS-1$
 
+  private static final boolean FOLLOW_REFERENCES = !Boolean.FALSE.equals(PropertiesUtil.getBoolean(PROP_FOLLOW_REPOSITORY_REFERENCES));
+
+  /**
+   * The value of ProvisioningContext.FOLLOW_ARTIFACT_REPOSITORY_REFERENCES which is only available since p2 engine 2.10.
+   */
+  private static final String FOLLOW_ARTIFACT_REPOSITORY_REFERENCES = "org.eclipse.equinox.p2.director.followArtifactRepositoryReferences"; //$NON-NLS-1$
+
   private static final Object FIRST_CALL_DETECTION_KEY = new Object();
 
   private static final Comparator<Requirement> NAMESPACE_NAME_FILTER_COMPARATOR = new Comparator<>()
@@ -912,6 +919,11 @@ public class P2TaskImpl extends SetupTaskImpl implements P2Task
     boolean mirrors = context.isMirrors();
     context.log(Messages.P2TaskImpl_mirrors + " = " + mirrors); //$NON-NLS-1$
 
+    if (!FOLLOW_REFERENCES)
+    {
+      context.log(Messages.P2TaskImpl_followRepositoryReferences + " = " + FOLLOW_REFERENCES); //$NON-NLS-1$
+    }
+
     String profileProperties = getProfileProperties();
     if (!StringUtil.isEmpty(profileProperties))
     {
@@ -995,12 +1007,15 @@ public class P2TaskImpl extends SetupTaskImpl implements P2Task
                   IMetadataRepository repository = metadataRepositoryManager.getRepository(uri);
                   loadedRepositories.add(repository);
 
-                  Collection<IRepositoryReference> references = repository.getReferences();
-                  for (IRepositoryReference reference : references)
+                  if (FOLLOW_REFERENCES)
                   {
-                    URI location = reference.getLocation();
-                    IMetadataRepository referencedRepository = metadataRepositoryManager.getRepository(location);
-                    loadedRepositories.add(referencedRepository);
+                    Collection<IRepositoryReference> references = repository.getReferences();
+                    for (IRepositoryReference reference : references)
+                    {
+                      URI location = reference.getLocation();
+                      IMetadataRepository referencedRepository = metadataRepositoryManager.getRepository(location);
+                      loadedRepositories.add(referencedRepository);
+                    }
                   }
                 }
 
@@ -1026,7 +1041,13 @@ public class P2TaskImpl extends SetupTaskImpl implements P2Task
           result = super.createProvisioningContext(transaction, profileChangeRequest);
         }
 
-        result.setProperty(ProvisioningContext.FOLLOW_REPOSITORY_REFERENCES, Boolean.TRUE.toString());
+        result.setProperty(ProvisioningContext.FOLLOW_REPOSITORY_REFERENCES, Boolean.toString(FOLLOW_REFERENCES));
+        if (!FOLLOW_REFERENCES)
+        {
+          // The provisioning context follows artifact repository references by default, so these must be disabled explicitly too.
+          result.setProperty(FOLLOW_ARTIFACT_REPOSITORY_REFERENCES, Boolean.FALSE.toString());
+        }
+
         return result;
       }
     };
