@@ -272,15 +272,6 @@ public class AddNatureAction extends AbstractAction<IVersionBuilderArguments>
 
   private static IPluginModelBase findModel(String id, String version)
   {
-    try
-    {
-      return PluginRegistry.findModel(id, new VersionRange(version));
-    }
-    catch (NoSuchMethodError ex)
-    {
-      @SuppressWarnings("removal")
-      IPluginModelBase result = PluginRegistry.findModel(id, new org.eclipse.osgi.service.resolver.VersionRange(version), null);
-      return result;
-    }
+    return PluginRegistry.findModel(id, new VersionRange(version));
   }
 }

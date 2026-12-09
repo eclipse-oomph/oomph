@@ -378,7 +378,7 @@ public class MarketplaceCatalogGenerator implements IApplication
     // platformVersions.put("platform.version=4.31", "2024-03");
     // platformVersions.put("platform.version=4.32", "2024-06");
     // platformVersions.put("platform.version=4.33", "2024-09");
-    platformVersions.put("platform.version=4.34", "2024-12");
+    // platformVersions.put("platform.version=4.34", "2024-12");
     platformVersions.put("platform.version=4.35", "2025-03");
     platformVersions.put("platform.version=4.36", "2025-06");
     platformVersions.put("platform.version=4.37", "2025-09");
@@ -387,6 +387,7 @@ public class MarketplaceCatalogGenerator implements IApplication
     platformVersions.put("platform.version=4.40", "2026-06");
     platformVersions.put("platform.version=4.41", "2026-09");
     platformVersions.put("platform.version=4.42", "2026-12");
+    platformVersions.put("platform.version=4.43", "2027-03");
 
     Set<URI> nodeQueryURIs = new LinkedHashSet<URI>();
     {
