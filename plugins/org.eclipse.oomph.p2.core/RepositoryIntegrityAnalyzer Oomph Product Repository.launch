@@ -4,7 +4,7 @@
     <setAttribute key="additional_plugins">
         <setEntry value="com.sun.jna.platform:5.19.1:default:true:default:default"/>
         <setEntry value="com.sun.jna:5.19.1.v20260612-1000:default:true:default:default"/>
-        <setEntry value="org.eclipse.core.net:1.5.900.v20260507-0401:default:true:default:default"/>
+        <setEntry value="org.eclipse.core.net:1.5.1000.v20261023-0640:default:true:default:default"/>
         <setEntry value="org.eclipse.equinox.event:1.7.300.v20250518-0609:default:true:default:default"/>
         <setEntry value="org.eclipse.oomph.junit:1.4.0.qualifier:default:true:default:default"/>
     </setAttribute>

@@ -25,8 +25,8 @@ import org.eclipse.emf.common.util.SegmentSequence;
 import org.eclipse.emf.ecore.resource.URIConverter;
 
 import org.eclipse.core.runtime.IStatus;
-import org.eclipse.ecf.core.util.Proxy;
-import org.eclipse.ecf.provider.filetransfer.util.ProxySetupHelper;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.core.util.Proxy;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.provider.util.ProxySetupHelper;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;

@@ -41,34 +41,32 @@ import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.jobs.Job;
-import org.eclipse.ecf.core.ContainerCreateException;
-import org.eclipse.ecf.core.ContainerFactory;
-import org.eclipse.ecf.core.IContainer;
-import org.eclipse.ecf.core.security.ConnectContextFactory;
-import org.eclipse.ecf.core.util.ECFException;
-import org.eclipse.ecf.core.util.Proxy;
-import org.eclipse.ecf.core.util.ProxyAddress;
-import org.eclipse.ecf.filetransfer.BrowseFileTransferException;
-import org.eclipse.ecf.filetransfer.IFileTransferListener;
-import org.eclipse.ecf.filetransfer.IIncomingFileTransfer;
-import org.eclipse.ecf.filetransfer.IRemoteFile;
-import org.eclipse.ecf.filetransfer.IRemoteFileInfo;
-import org.eclipse.ecf.filetransfer.IRemoteFileSystemBrowserContainerAdapter;
-import org.eclipse.ecf.filetransfer.IRemoteFileSystemListener;
-import org.eclipse.ecf.filetransfer.IRetrieveFileTransferContainerAdapter;
-import org.eclipse.ecf.filetransfer.IRetrieveFileTransferOptions;
-import org.eclipse.ecf.filetransfer.IncomingFileTransferException;
-import org.eclipse.ecf.filetransfer.UserCancelledException;
-import org.eclipse.ecf.filetransfer.events.IFileTransferConnectStartEvent;
-import org.eclipse.ecf.filetransfer.events.IFileTransferEvent;
-import org.eclipse.ecf.filetransfer.events.IIncomingFileTransferReceiveDoneEvent;
-import org.eclipse.ecf.filetransfer.events.IIncomingFileTransferReceiveStartEvent;
-import org.eclipse.ecf.filetransfer.events.IRemoteFileSystemBrowseEvent;
-import org.eclipse.ecf.filetransfer.events.IRemoteFileSystemEvent;
-import org.eclipse.ecf.filetransfer.identity.IFileID;
-import org.eclipse.ecf.provider.filetransfer.identity.FileTransferID;
-import org.eclipse.ecf.provider.filetransfer.identity.FileTransferNamespace;
-import org.eclipse.ecf.provider.filetransfer.util.ProxySetupHelper;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.BrowseFileTransferException;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.FileTransfers;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.IFileTransferListener;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.IIncomingFileTransfer;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.IRemoteFile;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.IRemoteFileInfo;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.IRemoteFileSystemBrowserContainerAdapter;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.IRemoteFileSystemListener;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.IRetrieveFileTransferContainerAdapter;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.IRetrieveFileTransferOptions;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.IncomingFileTransferException;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.UserCancelledException;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.core.security.ConnectContextFactory;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.core.util.ECFException;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.core.util.Proxy;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.core.util.ProxyAddress;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.events.IFileTransferConnectStartEvent;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.events.IFileTransferEvent;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.events.IIncomingFileTransferReceiveDoneEvent;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.events.IIncomingFileTransferReceiveStartEvent;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.events.IRemoteFileSystemBrowseEvent;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.events.IRemoteFileSystemEvent;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.identity.IFileID;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.provider.identity.FileTransferID;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.provider.identity.FileTransferNamespace;
+import org.eclipse.equinox.internal.p2.ecf.filetransfer.provider.util.ProxySetupHelper;
 import org.eclipse.equinox.p2.core.UIServices;
 import org.eclipse.equinox.p2.core.UIServices.AuthenticationInfo;
 import org.eclipse.equinox.security.storage.ISecurePreferences;
@@ -351,18 +349,6 @@ public class ECFURIHandlerImpl extends URIHandlerImpl implements URIResolver
     }
 
     countDownLatch.countDown();
-  }
-
-  private IContainer createContainer() throws IOException
-  {
-    try
-    {
-      return ContainerFactory.getDefault().createContainer();
-    }
-    catch (ContainerCreateException ex)
-    {
-      throw new IOExceptionWithCause(ex);
-    }
   }
 
   public static Set<? extends URI> clearExpectedETags()
@@ -1639,9 +1625,6 @@ public class ECFURIHandlerImpl extends URIHandlerImpl implements URIResolver
         // Encapsulate all the information needed to access and process the URI.
         ProxyWrapper proxyWrapper = ProxyWrapper.create(uri);
 
-        // Create the container for the connection.
-        IContainer container = createContainer();
-
         // If we don't have an authorization in the options, but we have a handler,
         // we might as well get the authorization that might exist in the secure storage so our first access uses the right credentials up front.
         Authorization authorization = getAuthorizaton(options);
@@ -1703,7 +1686,7 @@ public class ECFURIHandlerImpl extends URIHandlerImpl implements URIResolver
           }
 
           // Configure the connection and its associated listener.
-          ConnectionListener transferListener = createConnectionListener(container, proxyWrapper, authorization, eTag, monitor);
+          ConnectionListener transferListener = createConnectionListener(proxyWrapper, authorization, eTag, monitor);
 
           try
           {
@@ -1888,7 +1871,7 @@ public class ECFURIHandlerImpl extends URIHandlerImpl implements URIResolver
 
     protected abstract T handleEclipseGit() throws IOException;
 
-    protected abstract ConnectionListener createConnectionListener(IContainer container, ProxyWrapper proxyWrapper, Authorization authorization, String eTag,
+    protected abstract ConnectionListener createConnectionListener(ProxyWrapper proxyWrapper, Authorization authorization, String eTag,
         IProgressMonitor monitor);
 
     protected abstract void sendConnectionRequest(FileTransferID fileTransferID, String host) throws ECFException;
@@ -1938,10 +1921,9 @@ public class ECFURIHandlerImpl extends URIHandlerImpl implements URIResolver
     }
 
     @Override
-    protected ConnectionListener createConnectionListener(IContainer container, ProxyWrapper proxyWrapper, Authorization authorization, String eTag,
-        IProgressMonitor monitor)
+    protected ConnectionListener createConnectionListener(ProxyWrapper proxyWrapper, Authorization authorization, String eTag, IProgressMonitor monitor)
     {
-      fileTransfer = ObjectUtil.adapt(container, IRetrieveFileTransferContainerAdapter.class);
+      fileTransfer = FileTransfers.newRetrieveAdapter();
 
       fileTransfer.setProxy(proxyWrapper.getProxy());
 
@@ -2131,10 +2113,9 @@ public class ECFURIHandlerImpl extends URIHandlerImpl implements URIResolver
     }
 
     @Override
-    protected ConnectionListener createConnectionListener(IContainer container, ProxyWrapper proxyWrapper, Authorization authorization, String eTag,
-        IProgressMonitor monitor)
+    protected ConnectionListener createConnectionListener(ProxyWrapper proxyWrapper, Authorization authorization, String eTag, IProgressMonitor monitor)
     {
-      fileBrowser = ObjectUtil.adapt(container, IRemoteFileSystemBrowserContainerAdapter.class);
+      fileBrowser = FileTransfers.newBrowseAdapter();
 
       fileBrowser.setProxy(proxyWrapper.getProxy());
 
